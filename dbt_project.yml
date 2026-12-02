@@ -99,7 +99,7 @@ models:
         +materialized: table             # Materialize as tables by default           
 
     cf_municipal_finance_rt: # to run the cf_municipal_finance_rt models : dbt run --select tag:cf_municipal_finance_rt
-        marts:
+      marts:
         +schema: cf_requests
         +tags: ['cf_municipal_finance_rt']
         +materialized: table    
