@@ -68,6 +68,7 @@ expanded_lineitems AS (
         dc."_id",                  -- original record id
         dc."ulbId",                -- foreign key to ulb lookup
         dc."yearId",               -- foreign key to year lookup
+        dc."updatedAt",            -- when the state/ULB last pushed this record via the POST API
         li.key::int      AS line_code,   -- numeric code from JSON key
         li.value::numeric AS amount       -- numeric value from JSON
     FROM datacollections dc,
@@ -97,7 +98,13 @@ final_data AS (
             ELSE 'Other'
         END AS "headOfAccount",
 
-        -- capture the timestamp in IST, formatted as requested by front end
+        -- when the state / ULB last pushed or updated this record via our
+        -- POST API (datacollections."updatedAt"); NOT the dbt refresh time.
+        -- formatted in IST, same format as updated_at below
+        to_char(e."updatedAt"::timestamptz AT TIME ZONE 'Asia/Kolkata',
+                'FMMonth DD YYYY "at" HH12:MI am') AS data_updated_at,
+
+        -- dbt model refresh time (when this table was last rebuilt), in IST, formatted as requested by front end
         to_char(now() AT TIME ZONE 'Asia/Kolkata',
                 'FMMonth DD YYYY "at" HH12:MI am') as "updated_at"
 
