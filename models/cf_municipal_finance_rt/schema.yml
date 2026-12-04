@@ -211,6 +211,38 @@ models:
     # TODO: total_validations is always a fixed 22 by construction — consider a custom singular
     # test asserting this invariant if the rule count ever becomes configurable instead of hardcoded.
 
+  - name: cf_municipal_finance_ulb_availability
+    description: >
+      Data-availability summary for the Real-Time Municipal Finance Dashboard. For each state and
+      fiscal year, compares the number of active ULBs (cityfinance_prod.ulbs, "isActive" = 'true')
+      with the number that have at least one record in cf_prod.datacollections for that year.
+      Counts only; only years present in datacollections are reported.
+    columns:
+      - name: state
+        description: "Name of the state, resolved via the states source table."
+      - name: year
+        description: "Fiscal year label, resolved via the years source table."
+      - name: total_ulbs
+        description: "Number of active ULBs in the state."
+        tests:
+          - not_null
+      - name: ulbs_with_data
+        description: "Number of those ULBs with at least one datacollections record for the year."
+        tests:
+          - not_null
+      - name: ulbs_without_data
+        description: "total_ulbs minus ulbs_with_data."
+      - name: pct_ulbs_with_data
+        description: "ulbs_with_data as a percentage of total_ulbs, rounded to 2 decimals."
+      - name: updated_at
+        description: "Model run timestamp in IST, formatted for direct display on the front end."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - state
+              - year
+
 # # Compile only this module
 # dbt compile --select tag:cf_municipal_finance_rt
 # 
