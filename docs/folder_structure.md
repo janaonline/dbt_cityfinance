@@ -51,7 +51,7 @@ Current inventory (verified against the filesystem):
 | `afs_analysis` | yes | no | no | 2 |
 | `market_readiness` | yes | no | no | 1 |
 | `nmam_ulb_response` | yes | no | no | 1 |
-| `cf_municipal_finance_rt` | yes | yes | no | 4 |
+| `cf_municipal_finance_rt` | yes | yes | no | 5 |
 
 `property_tax_poc` is the only module with a full staging layer:
 ```
